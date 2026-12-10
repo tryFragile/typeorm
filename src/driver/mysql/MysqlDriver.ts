@@ -1236,6 +1236,11 @@ export class MysqlDriver implements Driver {
                 trace: options.trace,
                 multipleStatements: options.multipleStatements,
                 flags: options.flags,
+                // mysql2 >= 3.23 parses MariaDB JSON columns itself (detected via
+                // extended metadata). Keep receiving the raw JSON text so values are
+                // only parsed once, in prepareHydratedValue; otherwise JSON string
+                // values get parsed twice. Ignored by the mysql package.
+                ...(options.type === "mariadb" ? { jsonStrings: true } : {}),
             },
             {
                 host: credentials.host,
