@@ -80,4 +80,53 @@ describe("github issues > #9903 json data type", () => {
                 }),
             ))
     })
+
+    describe("json values for mariadb with the mysql2 connector", () => {
+        const jsonString = JSON.stringify({
+            firstName: "Quality",
+            lastName: "Tester",
+        })
+
+        before(
+            async () =>
+                (connections = await createTestingConnections({
+                    entities: [__dirname + "/entity/*{.js,.ts}"],
+                    schemaCreate: true,
+                    dropSchema: true,
+                    enabledDrivers: ["mariadb"],
+                    driverSpecific: { connectorPackage: "mysql2" },
+                })),
+        )
+        beforeEach(() => reloadTestingDatabases(connections))
+
+        it("should parse stored json only once", () =>
+            Promise.all(
+                connections.map(async (connection) => {
+                    const userRepository = connection.getRepository(User)
+
+                    // a json string whose content is not itself valid json
+                    const plainStringUser: User = { jsonData: "not json" }
+                    // a json string whose content is valid json
+                    const jsonStringUser: User = { jsonData: jsonString }
+                    await userRepository.save([plainStringUser, jsonStringUser])
+
+                    const loadedPlain = await userRepository.findOneByOrFail({
+                        id: plainStringUser.id,
+                    })
+                    expect(loadedPlain.jsonData).to.equal("not json")
+
+                    const loadedJson = await userRepository.findOneByOrFail({
+                        id: jsonStringUser.id,
+                    })
+                    expect(loadedJson.jsonData).to.equal(jsonString)
+
+                    // raw queries keep returning the stored json text, as before mysql2 3.23
+                    const [raw] = await userRepository.query(
+                        "SELECT `jsonData` FROM `user` WHERE `id` = ?",
+                        [jsonStringUser.id],
+                    )
+                    expect(raw.jsonData).to.equal(JSON.stringify(jsonString))
+                }),
+            ))
+    })
 })
