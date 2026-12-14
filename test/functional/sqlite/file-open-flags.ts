@@ -6,7 +6,7 @@ import {
     createTestingConnections,
     reloadTestingDatabases,
 } from "../../utils/test-utils"
-const sqlite3 = require("sqlite3")
+import sqlite3 from "sqlite3"
 
 describe("sqlite driver > file open flags", () => {
     let connections: DataSource[]

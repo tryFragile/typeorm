@@ -25,6 +25,12 @@ describe("database schema > column types > sqlite", () => {
             connections.map(async (connection) => {
                 const postRepository = connection.getRepository(Post)
                 const queryRunner = connection.createQueryRunner()
+                const database = await queryRunner.connect()
+                const integerMode = database.integerMode
+                const wideInteger =
+                    integerMode === undefined
+                        ? Number(8223372036854775807n)
+                        : 8223372036854775807n
                 const table = await queryRunner.getTable("post")
                 await queryRunner.release()
 
@@ -34,12 +40,12 @@ describe("database schema > column types > sqlite", () => {
                 post.integer = 2147483647
                 post.int = 2147483647
                 post.int2 = 32767
-                post.int8 = 8223372036854775807
+                post.int8 = wideInteger
                 post.tinyint = 127
                 post.smallint = 32767
                 post.mediumint = 8388607
-                post.bigint = 8223372036854775807
-                post.unsignedBigInt = 8223372036854775807
+                post.bigint = wideInteger
+                post.unsignedBigInt = wideInteger
                 post.character = "A"
                 post.varchar = "This is varchar"
                 post.varyingCharacter = "This is varying character"
@@ -66,7 +72,17 @@ describe("database schema > column types > sqlite", () => {
                 post.simpleClassEnum1 = FruitEnum.Apple
                 await postRepository.save(post)
 
-                const loadedPost = (await postRepository.findOneBy({ id: 1 }))!
+                // Newer SQLite bindings can keep 64-bit results exact.
+                if (integerMode !== undefined) {
+                    database.configure("integerMode", "mixed")
+                }
+                const loadedPost = (await postRepository
+                    .findOneBy({ id: 1 })
+                    .finally(() => {
+                        if (integerMode !== undefined) {
+                            database.configure("integerMode", integerMode)
+                        }
+                    }))!
                 loadedPost.id.should.be.equal(post.id)
                 loadedPost.name.should.be.equal(post.name)
                 loadedPost.int.should.be.equal(post.int)

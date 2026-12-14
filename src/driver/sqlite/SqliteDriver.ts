@@ -192,7 +192,12 @@ export class SqliteDriver extends AbstractSqliteDriver {
      */
     protected loadDependencies(): void {
         try {
-            const sqlite = this.options.driver || PlatformTools.load("sqlite3")
+            const sqliteModule =
+                this.options.driver || PlatformTools.load("sqlite3")
+            const sqlite =
+                typeof sqliteModule.verbose === "function"
+                    ? sqliteModule
+                    : sqliteModule.default
             this.sqlite = sqlite.verbose()
         } catch (e) {
             throw new DriverPackageNotInstalledError("SQLite", "sqlite3")

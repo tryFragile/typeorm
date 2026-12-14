@@ -19,7 +19,9 @@ following products on your development machine:
 * [Git](http://git-scm.com) and/or the **GitHub app** (for [Mac](http://mac.github.com) or
   [Windows](http://windows.github.com)); [GitHub's Guide to Installing
   Git](https://help.github.com/articles/set-up-git) is a good source of information.
-* [Node.js](http://nodejs.org), (better to install latest version) which is used to run a development web server,
+* [Node.js](https://nodejs.org/) 24.15 or newer in the 24.x line. The SQLite test binding
+  uses a newer native build toolchain. Published packages retain the supported Node.js
+  versions in `package.json`.
   run tests, and generate distributable files.
   Depending on your system, you can install Node either from source or as a pre-packaged bundle.
 * [Mysql](https://www.mysql.com/) is required to run tests on this platform (or docker)
