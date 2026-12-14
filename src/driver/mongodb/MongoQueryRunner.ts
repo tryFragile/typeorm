@@ -472,7 +472,9 @@ export class MongoQueryRunner implements QueryRunner {
         options?: CollStatsOptions,
     ): Promise<CollStats> {
         const db = this.databaseConnection.db(
-            options?.dbName ?? options?.authdb ?? this.connection.driver.database,
+            options?.dbName ||
+                options?.authdb ||
+                this.connection.driver.database,
         )
         const command: Document = { collStats: collectionName }
 
