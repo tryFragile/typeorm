@@ -2165,7 +2165,7 @@ export declare class Collection<TSchema extends Document = Document> {
     findOneAndDelete(
         filter: Filter<TSchema>,
         options?: FindOneAndDeleteOptions,
-    ): Promise<ModifyResult<TSchema> | null>
+    ): Promise<ModifyResult<TSchema> | WithId<TSchema> | null>
     /**
      * Find a document and replace it in one atomic operation. Requires a write lock for the duration of the operation.
      *
@@ -2177,7 +2177,7 @@ export declare class Collection<TSchema extends Document = Document> {
         filter: Filter<TSchema>,
         replacement: WithoutId<TSchema>,
         options?: FindOneAndReplaceOptions,
-    ): Promise<ModifyResult<TSchema> | null>
+    ): Promise<ModifyResult<TSchema> | WithId<TSchema> | null>
     /**
      * Find a document and update it in one atomic operation. Requires a write lock for the duration of the operation.
      *
@@ -2189,7 +2189,7 @@ export declare class Collection<TSchema extends Document = Document> {
         filter: Filter<TSchema>,
         update: UpdateFilter<TSchema>,
         options?: FindOneAndUpdateOptions,
-    ): Promise<ModifyResult<TSchema> | null>
+    ): Promise<ModifyResult<TSchema> | WithId<TSchema> | null>
     /**
      * Execute an aggregation framework pipeline against the collection, needs MongoDB \>= 2.2
      *
@@ -3457,6 +3457,8 @@ export declare class FindCursor<TSchema = any> extends AbstractCursor<TSchema> {
 /** @public */
 export declare interface FindOneAndDeleteOptions
     extends CommandOperationOptions {
+    /** Return the command result with the document in `value`. Defaults to true in TypeORM. */
+    includeResultMetadata?: boolean
     /** An optional hint for query optimization. See the {@link https://www.mongodb.com/docs/manual/reference/command/update/#update-command-hint|update command} reference for more information.*/
     hint?: Document
     /** Limits the fields to return for all matching documents. */
@@ -3470,6 +3472,8 @@ export declare interface FindOneAndDeleteOptions
 /** @public */
 export declare interface FindOneAndReplaceOptions
     extends CommandOperationOptions {
+    /** Return the command result with the document in `value`. Defaults to true in TypeORM. */
+    includeResultMetadata?: boolean
     /** Allow driver to bypass schema validation in MongoDB 3.2 or higher. */
     bypassDocumentValidation?: boolean
     /** An optional hint for query optimization. See the {@link https://www.mongodb.com/docs/manual/reference/command/update/#update-command-hint|update command} reference for more information.*/
@@ -3489,6 +3493,8 @@ export declare interface FindOneAndReplaceOptions
 /** @public */
 export declare interface FindOneAndUpdateOptions
     extends CommandOperationOptions {
+    /** Return the command result with the document in `value`. Defaults to true in TypeORM. */
+    includeResultMetadata?: boolean
     /** Optional list of array filters referenced in filtered positional operators */
     arrayFilters?: Document[]
     /** Allow driver to bypass schema validation in MongoDB 3.2 or higher. */

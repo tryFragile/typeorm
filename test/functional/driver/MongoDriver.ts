@@ -3,8 +3,47 @@ import sinon from "sinon"
 import { DataSource } from "../../../src"
 import { DriverUtils } from "../../../src/driver/DriverUtils"
 import { MongoDriver } from "../../../src/driver/mongodb/MongoDriver"
+import { MongoQueryRunner } from "../../../src/driver/mongodb/MongoQueryRunner"
+import { MongoClient } from "../../../src/driver/mongodb/typings"
 
 describe("MongoDriver", () => {
+    it("should forward TLS file options and the legacy CA", async () => {
+        const ca = Buffer.from("certificate")
+        const options = {
+            type: "mongodb",
+            url: "mongodb://localhost/test",
+            tls: true,
+            sslCA: ca,
+            extra: { tlsCAFile: "/path/to/ca.pem" },
+        }
+        const driver = new MongoDriver({ options } as DataSource)
+        const connect = sinon.fake.resolves({})
+        driver.mongodb = { ...driver.mongodb, MongoClient: { connect } }
+
+        await driver.connect()
+
+        const forwarded = connect.firstCall.args[1]
+        expect(forwarded).to.deep.include({
+            tls: true,
+            ca,
+            tlsCAFile: "/path/to/ca.pem",
+        })
+        expect(forwarded).not.to.have.property("sslCA")
+    })
+
+    it("should skip an empty database override when reading collection stats", async () => {
+        const command = sinon.fake.resolves({ ns: "override.posts", ok: 1 })
+        const db = sinon.fake.returns({ command, bsonOptions: {} })
+        const runner = new MongoQueryRunner(
+            { driver: { database: "configured" } } as DataSource,
+            { db } as unknown as MongoClient,
+        )
+
+        await runner.stats("posts", { dbName: "", authdb: "override" })
+
+        expect(db.firstCall.args).to.deep.equal(["override"])
+    })
+
     async function getConnectionUrlFromFakedMongoClient(
         url: string,
     ): Promise<string> {

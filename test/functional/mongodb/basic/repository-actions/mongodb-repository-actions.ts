@@ -169,6 +169,55 @@ describe("mongodb > basic repository actions", () => {
             }),
         ))
 
+    it("should preserve find-and-modify metadata by default", () =>
+        Promise.all(
+            connections.map(async (connection) => {
+                const repository = connection.getMongoRepository(Post)
+                const { insertedId } = await repository.insertOne({
+                    title: "Original",
+                    text: "Content",
+                })
+                const filter = { _id: insertedId }
+                const update = { $set: { title: "Updated" } }
+                const replacement = { title: "Replaced", text: "Content" }
+                const options = { returnDocument: "after" as const }
+
+                const updated = await repository.findOneAndUpdate(
+                    filter,
+                    update,
+                    options,
+                )
+                expect(updated?.value?.title).to.equal("Updated")
+                const replaced = await repository.findOneAndReplace(
+                    filter,
+                    replacement,
+                    options,
+                )
+                expect(replaced?.value?.title).to.equal("Replaced")
+                const deleted = await repository.findOneAndDelete(filter)
+                expect(deleted?.value?.title).to.equal("Replaced")
+
+                expect((await repository.findOneAndUpdate(filter, update))?.value)
+                    .to.equal(null)
+                expect(
+                    (await repository.findOneAndReplace(filter, replacement))
+                        ?.value,
+                ).to.equal(null)
+                expect((await repository.findOneAndDelete(filter))?.value)
+                    .to.equal(null)
+
+                const { insertedId: reopenedId } = await repository.insertOne(
+                    replacement,
+                )
+                const document = await repository.findOneAndUpdate(
+                    { _id: reopenedId },
+                    update,
+                    { ...options, includeResultMetadata: false },
+                )
+                expect(document?.title).to.equal("Updated")
+            }),
+        ))
+
     it("should return persisted objects using find* methods", () =>
         Promise.all(
             connections.map(async (connection) => {

@@ -253,6 +253,9 @@ await timber.remove()
         `npm install mongodb@^7.9.1 --save`
 
         MongoDB Server 4.4 or newer is required.
+        For private certificate authorities stored in a file, use `tlsCAFile`
+        with `tls: true`. Existing `sslCA` values containing PEM data are forwarded
+        as the driver's `ca` option.
 
     - for **NativeScript**, **react-native** and **Cordova**
 

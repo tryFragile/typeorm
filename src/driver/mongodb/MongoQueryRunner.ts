@@ -306,7 +306,10 @@ export class MongoQueryRunner implements QueryRunner {
     ): Promise<Document | null> {
         return this.getCollection(collectionName).findOneAndDelete(
             filter,
-            options || {},
+            {
+                ...options,
+                includeResultMetadata: options?.includeResultMetadata ?? true,
+            },
         )
     }
 
@@ -322,7 +325,10 @@ export class MongoQueryRunner implements QueryRunner {
         return this.getCollection(collectionName).findOneAndReplace(
             filter,
             replacement,
-            options || {},
+            {
+                ...options,
+                includeResultMetadata: options?.includeResultMetadata ?? true,
+            },
         )
     }
 
@@ -338,7 +344,10 @@ export class MongoQueryRunner implements QueryRunner {
         return this.getCollection(collectionName).findOneAndUpdate(
             filter,
             update,
-            options || {},
+            {
+                ...options,
+                includeResultMetadata: options?.includeResultMetadata ?? true,
+            },
         )
     }
 

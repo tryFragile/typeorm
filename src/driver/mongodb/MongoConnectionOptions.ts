@@ -62,10 +62,22 @@ export interface MongoConnectionOptions extends BaseDataSourceOptions {
      */
     readonly ssl?: boolean
 
-    /**
-     * Validate mongod server certificate against ca (needs to have a mongod server with ssl support, 2.4 or higher).
-     * Default: true
-     */
+    /** Enable TLS for MongoDB connections. */
+    readonly tls?: boolean
+
+    /** Path to the PEM certificate authority used to verify the server. */
+    readonly tlsCAFile?: string
+
+    /** Path to the PEM file containing the client certificate and key. */
+    readonly tlsCertificateKeyFile?: string
+
+    /** Password for the client certificate key file, if it is encrypted. */
+    readonly tlsCertificateKeyFilePassword?: string
+
+    /** Path to the PEM certificate revocation list. */
+    readonly tlsCRLFile?: string
+
+    /** @deprecated TLS certificate validation is enabled. Configure a trusted CA with tlsCAFile. */
     readonly sslValidate?: boolean
 
     /**

@@ -157,12 +157,16 @@ export class MongoDriver implements Driver {
     protected validOptionNames: string[] = [
         "poolSize",
         "ssl",
-        "sslValidate",
-        "sslCA",
-        "sslCert",
-        "sslKey",
-        "sslPass",
-        "sslCRL",
+        "tls",
+        "tlsCAFile",
+        "tlsCertificateKeyFile",
+        "tlsCertificateKeyFilePassword",
+        "tlsCRLFile",
+        "ca",
+        "cert",
+        "key",
+        "passphrase",
+        "crl",
         "autoReconnect",
         "noDelay",
         "keepAlive",
@@ -567,6 +571,20 @@ export class MongoDriver implements Driver {
                 mongoOptions[optionName] = options.extra[optionName]
             } else if (optionName in options) {
                 mongoOptions[optionName] = options[optionName]
+            }
+        }
+
+        const legacyTlsOptions = {
+            sslCA: "ca",
+            sslCert: "cert",
+            sslKey: "key",
+            sslPass: "passphrase",
+            sslCRL: "crl",
+        }
+        for (const [legacy, current] of Object.entries(legacyTlsOptions)) {
+            const value = options.extra?.[legacy] ?? options[legacy]
+            if (mongoOptions[current] === undefined && value !== undefined) {
+                mongoOptions[current] = value
             }
         }
 
