@@ -2,7 +2,7 @@ import { expect } from "chai"
 import { exec } from "child_process"
 import { readFileSync, writeFileSync } from "fs"
 import { dirname } from "path"
-import rimraf from "rimraf"
+import { rimraf } from "rimraf"
 
 describe("cli init command", () => {
     const cliPath = `${dirname(dirname(dirname(__dirname)))}/src/cli.js`

@@ -157,12 +157,16 @@ export class MongoDriver implements Driver {
     protected validOptionNames: string[] = [
         "poolSize",
         "ssl",
-        "sslValidate",
-        "sslCA",
-        "sslCert",
-        "sslKey",
-        "sslPass",
-        "sslCRL",
+        "tls",
+        "tlsCAFile",
+        "tlsCertificateKeyFile",
+        "tlsCertificateKeyFilePassword",
+        "tlsCRLFile",
+        "ca",
+        "cert",
+        "key",
+        "passphrase",
+        "crl",
         "autoReconnect",
         "noDelay",
         "keepAlive",
@@ -213,8 +217,6 @@ export class MongoDriver implements Driver {
         "auto_reconnect",
         "minSize",
         "monitorCommands",
-        "useNewUrlParser",
-        "useUnifiedTopology",
         "autoEncryption",
         "retryWrites",
         "directConnection",
@@ -570,6 +572,39 @@ export class MongoDriver implements Driver {
             } else if (optionName in options) {
                 mongoOptions[optionName] = options[optionName]
             }
+        }
+
+        const legacyTlsFiles = {
+            sslCA: ["ca", "tlsCAFile"],
+            sslCert: ["cert", "tlsCertificateKeyFile"],
+            sslKey: ["key", "tlsCertificateKeyFile"],
+            sslCRL: ["crl", "tlsCRLFile"],
+        } as const
+        for (const [legacy, [current, file]] of Object.entries(legacyTlsFiles)) {
+            const value = options.extra?.[legacy] ?? options[legacy]
+            if (
+                mongoOptions[current] != null ||
+                mongoOptions[file] != null ||
+                value == null
+            ) {
+                continue
+            }
+
+            const isFile =
+                typeof value === "string" &&
+                !value.trimStart().startsWith("-----BEGIN ")
+            mongoOptions[current] = isFile
+                ? PlatformTools.readFileSync(value)
+                : value
+        }
+
+        const legacyPassphrase = options.extra?.sslPass ?? options.sslPass
+        if (
+            mongoOptions.passphrase == null &&
+            mongoOptions.tlsCertificateKeyFilePassword == null &&
+            legacyPassphrase != null
+        ) {
+            mongoOptions.passphrase = legacyPassphrase
         }
 
         return mongoOptions

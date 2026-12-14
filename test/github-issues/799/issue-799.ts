@@ -1,6 +1,6 @@
 import "reflect-metadata"
 import * as assert from "assert"
-import rimraf from "rimraf"
+import { rimraf } from "rimraf"
 import { dirname } from "path"
 import { DataSource } from "../../../src/data-source/DataSource"
 import { getTypeOrmConfig } from "../../utils/test-utils"

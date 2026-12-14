@@ -62,27 +62,39 @@ export interface MongoConnectionOptions extends BaseDataSourceOptions {
      */
     readonly ssl?: boolean
 
-    /**
-     * Validate mongod server certificate against ca (needs to have a mongod server with ssl support, 2.4 or higher).
-     * Default: true
-     */
+    /** Enable TLS for MongoDB connections. */
+    readonly tls?: boolean
+
+    /** Path to the PEM certificate authority used to verify the server. */
+    readonly tlsCAFile?: string
+
+    /** Path to the PEM file containing the client certificate and key. */
+    readonly tlsCertificateKeyFile?: string
+
+    /** Password for the client certificate key file, if it is encrypted. */
+    readonly tlsCertificateKeyFilePassword?: string
+
+    /** Path to the PEM certificate revocation list. */
+    readonly tlsCRLFile?: string
+
+    /** @deprecated TLS certificate validation is enabled. Configure a trusted CA with tlsCAFile. */
     readonly sslValidate?: boolean
 
     /**
-     * Array of valid certificates either as Buffers or Strings
-     * (needs to have a mongod server with ssl support, 2.4 or higher).
+     * Path to a PEM CA file or PEM certificate data.
+     * @deprecated Use tlsCAFile for a file path.
      */
     readonly sslCA?: string | Buffer
 
     /**
-     * String or buffer containing the certificate we wish to present
-     * (needs to have a mongod server with ssl support, 2.4 or higher)
+     * Path to a PEM client certificate file or PEM certificate data.
+     * @deprecated Use tlsCertificateKeyFile for a combined certificate and key file.
      */
     readonly sslCert?: string | Buffer
 
     /**
-     * String or buffer containing the certificate private key we wish to present
-     * (needs to have a mongod server with ssl support, 2.4 or higher)
+     * Path to a PEM client key file or PEM private key data.
+     * @deprecated Use tlsCertificateKeyFile for a combined certificate and key file.
      */
     readonly sslKey?: string
 
@@ -93,8 +105,8 @@ export interface MongoConnectionOptions extends BaseDataSourceOptions {
     readonly sslPass?: string | Buffer
 
     /**
-     * SSL Certificate revocation list binary buffer
-     * (needs to have a mongod server with ssl support, 2.4 or higher)
+     * Path to a PEM revocation list file or its contents.
+     * @deprecated Use tlsCRLFile for a file path.
      */
     readonly sslCRL?: string | Buffer
 
@@ -328,13 +340,12 @@ export interface MongoConnectionOptions extends BaseDataSourceOptions {
     readonly minSize?: number
 
     /**
-     * Determines whether or not to use the new url parser. Default: false
+     * @deprecated The MongoDB driver always uses the current URL parser.
      */
     readonly useNewUrlParser?: boolean
 
     /**
-     * Determines whether or not to use the new Server Discovery and Monitoring engine. Default: false
-     * https://github.com/mongodb/node-mongodb-native/releases/tag/v3.2.1
+     * @deprecated The MongoDB driver always uses the current Server Discovery and Monitoring engine.
      */
     readonly useUnifiedTopology?: boolean
 
