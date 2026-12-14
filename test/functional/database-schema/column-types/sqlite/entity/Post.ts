@@ -23,7 +23,7 @@ export class Post {
     int2: number
 
     @Column("int8")
-    int8: number
+    int8: number | bigint
 
     @Column("tinyint")
     tinyint: number
@@ -35,10 +35,10 @@ export class Post {
     mediumint: number
 
     @Column("bigint")
-    bigint: number
+    bigint: number | bigint
 
     @Column("unsigned big int")
-    unsignedBigInt: number
+    unsignedBigInt: number | bigint
 
     // -------------------------------------------------------------------------
     // Character Types

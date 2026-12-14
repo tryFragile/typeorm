@@ -62,21 +62,21 @@ jobs:
   lint:
     working_directory: ~/typeorm
     docker:
-      - image: cimg/node:22.22.2
+      - image: cimg/node:24.22.1
     steps:
       - checkout
       - install-packages:
-          cache-key: node22.22.2
+          cache-key: node24.22.1
       - run: npm run lint
 
   build:
     working_directory: ~/typeorm
     docker:
-      - image: cimg/node:22.22.2
+      - image: cimg/node:24.22.1
     steps:
       - checkout
       - install-packages:
-          cache-key: node22.22.2
+          cache-key: node24.22.1
       - run: npm run compile
       - persist_to_workspace:
           root: ~/typeorm
@@ -90,7 +90,7 @@ jobs:
         default: ""
       node-version:
         type: string
-        default: "22.22.2"
+        default: "24.22.1"
     working_directory: ~/typeorm
     docker:
       - image: cimg/node:<< parameters.node-version >>
@@ -185,46 +185,46 @@ workflows:
             - lint
             - build
           databases: "postgres"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (cockroachdb) - Node v16
           requires:
             - lint
             - build
           databases: "cockroachdb"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (mysql mariadb) - Node v16
           requires:
             - lint
             - build
           databases: "mysql mariadb"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (mssql) - Node v16
           requires:
             - lint
             - build
           databases: "mssql"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (oracle) - Node v16
           requires:
             - lint
             - build
           databases: "oracle"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (sqlite better-sqlite3 sqljs) - Node v16
           requires:
             - lint
             - build
           databases: "sqlite better-sqlite3 sqljs"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
       - test:
           name: test (mongodb) - Node v16
           requires:
             - lint
             - build
           databases: "mongodb"
-          node-version: "22.22.2"
+          node-version: "24.22.1"
