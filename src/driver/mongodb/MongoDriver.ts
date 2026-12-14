@@ -213,8 +213,6 @@ export class MongoDriver implements Driver {
         "auto_reconnect",
         "minSize",
         "monitorCommands",
-        "useNewUrlParser",
-        "useUnifiedTopology",
         "autoEncryption",
         "retryWrites",
         "directConnection",

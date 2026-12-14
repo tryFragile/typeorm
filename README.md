@@ -250,7 +250,7 @@ await timber.remove()
 
     - for **MongoDB** (experimental)
 
-        `npm install mongodb@^5.2.0 --save`
+        `npm install mongodb@^7.9.1 --save`
 
     - for **NativeScript**, **react-native** and **Cordova**
 

@@ -328,13 +328,12 @@ export interface MongoConnectionOptions extends BaseDataSourceOptions {
     readonly minSize?: number
 
     /**
-     * Determines whether or not to use the new url parser. Default: false
+     * @deprecated The MongoDB driver always uses the current URL parser.
      */
     readonly useNewUrlParser?: boolean
 
     /**
-     * Determines whether or not to use the new Server Discovery and Monitoring engine. Default: false
-     * https://github.com/mongodb/node-mongodb-native/releases/tag/v3.2.1
+     * @deprecated The MongoDB driver always uses the current Server Discovery and Monitoring engine.
      */
     readonly useUnifiedTopology?: boolean
 
