@@ -5,15 +5,15 @@ import { DriverUtils } from "../../../src/driver/DriverUtils"
 import { MongoDriver } from "../../../src/driver/mongodb/MongoDriver"
 import { MongoQueryRunner } from "../../../src/driver/mongodb/MongoQueryRunner"
 import { MongoClient } from "../../../src/driver/mongodb/typings"
+import { PlatformTools } from "../../../src/platform/PlatformTools"
 
 describe("MongoDriver", () => {
-    it("should forward TLS file options and the legacy CA", async () => {
-        const ca = Buffer.from("certificate")
+    it("should prefer modern TLS file options over legacy paths", async () => {
         const options = {
             type: "mongodb",
             url: "mongodb://localhost/test",
             tls: true,
-            sslCA: ca,
+            sslCA: "/unused/legacy-ca.pem",
             extra: { tlsCAFile: "/path/to/ca.pem" },
         }
         const driver = new MongoDriver({ options } as DataSource)
@@ -25,10 +25,40 @@ describe("MongoDriver", () => {
         const forwarded = connect.firstCall.args[1]
         expect(forwarded).to.deep.include({
             tls: true,
-            ca,
             tlsCAFile: "/path/to/ca.pem",
         })
+        expect(forwarded).not.to.have.property("ca")
         expect(forwarded).not.to.have.property("sslCA")
+    })
+
+    it("should load legacy TLS paths and forward inline certificate data", async () => {
+        const ca = Buffer.from("certificate authority")
+        const cert = Buffer.from("certificate")
+        const key = Buffer.from("private key")
+        const options = {
+            type: "mongodb",
+            url: "mongodb://localhost/test",
+            ssl: true,
+            sslCA: "/path/to/ca.pem",
+            sslCert: cert,
+            sslKey: "/path/to/key.pem",
+        }
+        const read = sinon.stub(PlatformTools, "readFileSync")
+        read.withArgs(options.sslCA).returns(ca)
+        read.withArgs(options.sslKey).returns(key)
+
+        try {
+            const driver = new MongoDriver({ options } as DataSource)
+            const connect = sinon.fake.resolves({})
+            driver.mongodb = { ...driver.mongodb, MongoClient: { connect } }
+
+            await driver.connect()
+
+            expect(read.callCount).to.equal(2)
+            expect(connect.firstCall.args[1]).to.deep.include({ ca, cert, key })
+        } finally {
+            read.restore()
+        }
     })
 
     it("should skip an empty database override when reading collection stats", async () => {

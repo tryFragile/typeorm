@@ -574,18 +574,37 @@ export class MongoDriver implements Driver {
             }
         }
 
-        const legacyTlsOptions = {
-            sslCA: "ca",
-            sslCert: "cert",
-            sslKey: "key",
-            sslPass: "passphrase",
-            sslCRL: "crl",
-        }
-        for (const [legacy, current] of Object.entries(legacyTlsOptions)) {
+        const legacyTlsFiles = {
+            sslCA: ["ca", "tlsCAFile"],
+            sslCert: ["cert", "tlsCertificateKeyFile"],
+            sslKey: ["key", "tlsCertificateKeyFile"],
+            sslCRL: ["crl", "tlsCRLFile"],
+        } as const
+        for (const [legacy, [current, file]] of Object.entries(legacyTlsFiles)) {
             const value = options.extra?.[legacy] ?? options[legacy]
-            if (mongoOptions[current] === undefined && value !== undefined) {
-                mongoOptions[current] = value
+            if (
+                mongoOptions[current] != null ||
+                mongoOptions[file] != null ||
+                value == null
+            ) {
+                continue
             }
+
+            const isFile =
+                typeof value === "string" &&
+                !value.trimStart().startsWith("-----BEGIN ")
+            mongoOptions[current] = isFile
+                ? PlatformTools.readFileSync(value)
+                : value
+        }
+
+        const legacyPassphrase = options.extra?.sslPass ?? options.sslPass
+        if (
+            mongoOptions.passphrase == null &&
+            mongoOptions.tlsCertificateKeyFilePassword == null &&
+            legacyPassphrase != null
+        ) {
+            mongoOptions.passphrase = legacyPassphrase
         }
 
         return mongoOptions
