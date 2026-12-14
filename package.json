@@ -10,7 +10,7 @@
     "email": "pleerock.me@gmail.com"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.0.0"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "exports": {
     ".": {
@@ -108,7 +108,7 @@
     "@types/source-map-support": "^0.5.6",
     "@types/yargs": "^17.0.22",
     "@typescript-eslint/eslint-plugin": "^6.17.0",
-    "better-sqlite3": "^11.10.0",
+    "better-sqlite3": "^12.11.1",
     "chai": "^4.3.7",
     "chai-as-promised": "^7.1.1",
     "class-transformer": "^0.5.1",
@@ -147,7 +147,7 @@
   "peerDependencies": {
     "@google-cloud/spanner": "^5.18.0",
     "@sap/hana-client": "^2.12.25",
-    "better-sqlite3": "^7.1.2 || ^8.0.0 || ^9.0.0 || ^11.10.0",
+    "better-sqlite3": "^7.1.2 || ^8.0.0 || ^9.0.0 || ^12.11.1",
     "hdb-pool": "^0.1.6",
     "ioredis": "^5.0.4",
     "mongodb": "^7.9.1",

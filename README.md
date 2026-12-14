@@ -252,6 +252,8 @@ await timber.remove()
 
         `npm install mongodb@^7.9.1 --save`
 
+        MongoDB Server 4.4 or newer is required.
+
     - for **NativeScript**, **react-native** and **Cordova**
 
         Check [documentation of supported platforms](./docs/supported-platforms.md)

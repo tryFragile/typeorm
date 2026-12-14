@@ -471,7 +471,21 @@ export class MongoQueryRunner implements QueryRunner {
         collectionName: string,
         options?: CollStatsOptions,
     ): Promise<CollStats> {
-        return this.getCollection(collectionName).stats(options || {})
+        const db = this.databaseConnection.db(
+            options?.dbName ?? options?.authdb ?? this.connection.driver.database,
+        )
+        const command: Document = { collStats: collectionName }
+
+        if (options?.scale != null) command.scale = options.scale
+        if (options?.maxTimeMS != null) command.maxTimeMS = options.maxTimeMS
+        if (options?.comment !== undefined) command.comment = options.comment
+        if (options?.collation) command.collation = options.collation
+
+        return db.command(command, {
+            ...db.bsonOptions,
+            ...options,
+            readPreference: options?.readPreference ?? db.readPreference,
+        }) as Promise<CollStats>
     }
 
     /**

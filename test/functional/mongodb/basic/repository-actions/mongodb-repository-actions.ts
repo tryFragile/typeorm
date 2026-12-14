@@ -134,6 +134,25 @@ describe("mongodb > basic repository actions", () => {
             }),
         ))
 
+    it("should preserve collection statistics and their scale option", () =>
+        Promise.all(
+            connections.map(async (connection) => {
+                const repository = connection.getMongoRepository(Post)
+                await repository.insertOne({
+                    title: "Stats test",
+                    text: "Collection statistics",
+                })
+
+                const stats = await repository.stats({
+                    scale: 1024,
+                    maxTimeMS: 5000,
+                })
+                expect(stats.count).to.equal(1)
+                expect(stats.scaleFactor).to.equal(1024)
+                expect(stats.ns).to.include(repository.metadata.tableName)
+            }),
+        ))
+
     it("unsupported methods should throw exception", () =>
         Promise.all(
             connections.map(async (connection) => {
