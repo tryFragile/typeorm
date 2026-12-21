@@ -698,10 +698,8 @@ Steps to run this project:
 
         if (!packageJson.dependencies) packageJson.dependencies = {}
         Object.assign(packageJson.dependencies, {
-            typeorm:
-                typeormPackage.version !== "0.0.0"
-                    ? typeormPackage.version // install version from package.json if present
-                    : typeormPackage.installFrom, // else use custom source
+            // Fork and development builds can provide their exact distribution source.
+            typeorm: typeormPackage.installFrom || typeormPackage.version,
             "reflect-metadata": "^0.1.13",
         })
 

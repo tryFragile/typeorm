@@ -1,7 +1,8 @@
 {
   "name": "typeorm",
   "private": true,
-  "version": "0.3.20+fragile.1",
+  "version": "0.3.20+fragile.2",
+  "installFrom": "https://github.com/tryFragile/typeorm/releases/download/v0.3.20-fragile.2/typeorm-0.3.20-fragile.2.tgz",
   "description": "Data-Mapper ORM for TypeScript, ES7, ES6, ES5. Supports MySQL, PostgreSQL, MariaDB, SQLite, MS SQL Server, Oracle, MongoDB databases.",
   "license": "MIT",
   "readmeFilename": "README.md",

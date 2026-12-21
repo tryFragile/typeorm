@@ -88,6 +88,8 @@ npm run pack
 This command will generate you a distribution package tar in the `build` directory (`build/typeorm-x.x.x.tgz`).
 You can copy this tar into your project and run `npm install ./typeorm-x.x.x.tgz` to bundle your build of TypeORM in your project.
 
+Fragile fork releases use the GitHub release URL declared by `installFrom` in `package.json`. Update that URL with the fork version, then publish the packed tarball as the matching release asset (for example, `v0.3.20-fragile.2` and `typeorm-0.3.20-fragile.2.tgz`). The project initialization CLI uses this URL.
+
 ## Running Tests Locally
 
 It would be greatly appreciated if PRs that change code come with appropriate tests.

@@ -3,6 +3,7 @@ import { exec } from "child_process"
 import { readFileSync, writeFileSync } from "fs"
 import { dirname } from "path"
 import { rimraf } from "rimraf"
+import { InitCommand } from "../../../src/commands/InitCommand"
 
 describe("cli init command", () => {
     const cliPath = `${dirname(dirname(dirname(__dirname)))}/src/cli.js`
@@ -54,6 +55,34 @@ describe("cli init command", () => {
 
     afterEach(async () => {
         await rimraf(`./${testProjectName}`)
+    })
+
+    it("should use the versioned fork tarball for a released SQL Server project", () => {
+        const builtPackage = require("../../../src/package.json")
+        const rootPackage = JSON.parse(readFileSync("./package.json", "utf8"))
+        const { version, installFrom } = builtPackage
+        try {
+            builtPackage.version = rootPackage.version
+            builtPackage.installFrom = rootPackage.installFrom
+            const generatedPackage = JSON.parse(
+                (InitCommand as any).appendPackageJson(
+                    "{}",
+                    "mssql",
+                    false,
+                    false,
+                ),
+            )
+            const releaseVersion = rootPackage.version.replace("+", "-")
+            expect(generatedPackage.dependencies.typeorm).to.equal(
+                `https://github.com/tryFragile/typeorm/releases/download/v${releaseVersion}/typeorm-${releaseVersion}.tgz`,
+            )
+            expect(generatedPackage.dependencies.mssql).to.equal(
+                rootPackage.peerDependencies.mssql,
+            )
+        } finally {
+            builtPackage.version = version
+            builtPackage.installFrom = installFrom
+        }
     })
 
     for (const databaseOption of databaseOptions) {
