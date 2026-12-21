@@ -65,6 +65,31 @@ describe("cli init command", () => {
                     expect(error).to.not.exist
                     expect(stderr).to.be.empty
 
+                    if (databaseOption === "mssql") {
+                        const generatedPackage = JSON.parse(
+                            readFileSync(
+                                `${testProjectName}/package.json`,
+                                "utf8",
+                            ),
+                        )
+                        const typeormPackage = JSON.parse(
+                            readFileSync("./package.json", "utf8"),
+                        )
+                        expect(generatedPackage.dependencies.mssql).to.equal(
+                            typeormPackage.peerDependencies.mssql,
+                        )
+                        expect(generatedPackage.engines.node).to.equal(
+                            ">=22.12.0",
+                        )
+
+                        expect(
+                            generatedPackage.devDependencies.typescript,
+                        ).to.equal("^5.3.3")
+                        expect(
+                            generatedPackage.devDependencies["@types/node"],
+                        ).to.equal("^22.0.0")
+                    }
+
                     done()
                 },
             )

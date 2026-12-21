@@ -687,6 +687,7 @@ Steps to run this project:
         projectIsEsm: boolean /*, docker: boolean*/,
     ): string {
         const packageJson = JSON.parse(packageJsonContents)
+        const typeormPackage = require("../package.json")
 
         if (!packageJson.devDependencies) packageJson.devDependencies = {}
         Object.assign(packageJson.devDependencies, {
@@ -698,9 +699,9 @@ Steps to run this project:
         if (!packageJson.dependencies) packageJson.dependencies = {}
         Object.assign(packageJson.dependencies, {
             typeorm:
-                require("../package.json").version !== "0.0.0"
-                    ? require("../package.json").version // install version from package.json if present
-                    : require("../package.json").installFrom, // else use custom source
+                typeormPackage.version !== "0.0.0"
+                    ? typeormPackage.version // install version from package.json if present
+                    : typeormPackage.installFrom, // else use custom source
             "reflect-metadata": "^0.1.13",
         })
 
@@ -723,7 +724,17 @@ Steps to run this project:
                 packageJson.dependencies["oracledb"] = "^5.1.0"
                 break
             case "mssql":
-                packageJson.dependencies["mssql"] = "^9.1.1"
+                packageJson.dependencies["mssql"] =
+                    typeormPackage.peerDependencies.mssql
+                Object.assign(packageJson.devDependencies, {
+                    "ts-node": "10.9.2",
+                    "@types/node": "^22.0.0",
+                    typescript: "^5.3.3",
+                })
+                packageJson.engines = {
+                    node: ">=22.12.0",
+                    ...packageJson.engines,
+                }
                 break
             case "mongodb":
                 packageJson.dependencies["mongodb"] = "^5.2.0"

@@ -1117,16 +1117,13 @@ export class SqlServerDriver implements Driver {
             options.extra || {},
         )
 
-        // set default useUTC option if it hasn't been set
-        if (!connectionOptions.options) {
-            connectionOptions.options = { useUTC: false }
-        } else if (!connectionOptions.options.useUTC) {
-            Object.assign(connectionOptions.options, { useUTC: false })
+        // mssql mutates options when parsing named instances. Keep the effective
+        // options local to each pool, including those supplied through extra.
+        connectionOptions.options = {
+            ...connectionOptions.options,
+            useUTC: connectionOptions.options?.useUTC || false,
+            enableArithAbort: true,
         }
-
-        // Match the next release of tedious for configuration options
-        // Also prevents warning messages.
-        Object.assign(connectionOptions.options, { enableArithAbort: true })
 
         // pooling is enabled either when its set explicitly to true,
         // either when its not defined at all (e.g. enabled by default)
