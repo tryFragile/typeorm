@@ -57,28 +57,56 @@ describe("cli init command", () => {
         await rimraf(`./${testProjectName}`)
     })
 
-    it("should use the versioned fork tarball for a released SQL Server project", () => {
+    it("should use the versioned fork tarball and compatible driver requirements for released projects", () => {
         const builtPackage = require("../../../src/package.json")
         const rootPackage = JSON.parse(readFileSync("./package.json", "utf8"))
         const { version, installFrom } = builtPackage
+        const drivers = {
+            mysql: "mysql",
+            mariadb: "mysql",
+            postgres: "pg",
+            cockroachdb: "pg",
+            sqlite: "sqlite3",
+            "better-sqlite3": "better-sqlite3",
+            oracle: "oracledb",
+            mssql: "mssql",
+            mongodb: "mongodb",
+            spanner: "@google-cloud/spanner",
+        }
         try {
             builtPackage.version = rootPackage.version
             builtPackage.installFrom = rootPackage.installFrom
-            const generatedPackage = JSON.parse(
-                (InitCommand as any).appendPackageJson(
-                    "{}",
-                    "mssql",
-                    false,
-                    false,
-                ),
-            )
             const releaseVersion = rootPackage.version.replace("+", "-")
-            expect(generatedPackage.dependencies.typeorm).to.equal(
-                `https://github.com/tryFragile/typeorm/releases/download/v${releaseVersion}/typeorm-${releaseVersion}.tgz`,
-            )
-            expect(generatedPackage.dependencies.mssql).to.equal(
-                rootPackage.peerDependencies.mssql,
-            )
+            for (const [database, driver] of Object.entries(drivers)) {
+                const generatedPackage = JSON.parse(
+                    (InitCommand as any).appendPackageJson(
+                        "{}",
+                        database,
+                        false,
+                        false,
+                    ),
+                )
+                expect(generatedPackage.dependencies.typeorm).to.equal(
+                    `https://github.com/tryFragile/typeorm/releases/download/v${releaseVersion}/typeorm-${releaseVersion}.tgz`,
+                )
+                expect(generatedPackage.dependencies[driver]).to.equal(
+                    rootPackage.peerDependencies[driver] || "^2.14.1",
+                )
+                expect(
+                    generatedPackage.dependencies["reflect-metadata"],
+                ).to.equal(rootPackage.peerDependencies["reflect-metadata"])
+                expect(generatedPackage.engines.node).to.equal(
+                    database === "mssql"
+                        ? ">=22.12.0"
+                        : rootPackage.engines.node,
+                )
+                expect(generatedPackage.devDependencies.typescript).to.equal(
+                    "^5.3.3",
+                )
+                expect(
+                    generatedPackage.devDependencies["@types/node"],
+                ).to.equal(database === "mssql" ? "^22.0.0" : "^20.19.0")
+            }
         } finally {
             builtPackage.version = version
             builtPackage.installFrom = installFrom

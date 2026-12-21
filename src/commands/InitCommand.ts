@@ -691,16 +691,25 @@ Steps to run this project:
 
         if (!packageJson.devDependencies) packageJson.devDependencies = {}
         Object.assign(packageJson.devDependencies, {
-            "ts-node": "10.9.1",
-            "@types/node": "^16.11.10",
-            typescript: "4.5.2",
+            "ts-node": "10.9.2",
+            "@types/node": database === "mssql" ? "^22.0.0" : "^20.19.0",
+            typescript: "^5.3.3",
         })
+
+        packageJson.engines = {
+            node:
+                database === "mssql"
+                    ? ">=22.12.0"
+                    : typeormPackage.engines.node,
+            ...packageJson.engines,
+        }
 
         if (!packageJson.dependencies) packageJson.dependencies = {}
         Object.assign(packageJson.dependencies, {
             // Fork and development builds can provide their exact distribution source.
             typeorm: typeormPackage.installFrom || typeormPackage.version,
-            "reflect-metadata": "^0.1.13",
+            "reflect-metadata":
+                typeormPackage.peerDependencies["reflect-metadata"],
         })
 
         switch (database) {
@@ -710,35 +719,32 @@ Steps to run this project:
                 break
             case "postgres":
             case "cockroachdb":
-                packageJson.dependencies["pg"] = "^8.4.0"
+                packageJson.dependencies["pg"] =
+                    typeormPackage.peerDependencies["pg"]
                 break
             case "sqlite":
-                packageJson.dependencies["sqlite3"] = "^5.0.2"
+                packageJson.dependencies["sqlite3"] =
+                    typeormPackage.peerDependencies["sqlite3"]
                 break
             case "better-sqlite3":
-                packageJson.dependencies["better-sqlite3"] = "^7.0.0"
+                packageJson.dependencies["better-sqlite3"] =
+                    typeormPackage.peerDependencies["better-sqlite3"]
                 break
             case "oracle":
-                packageJson.dependencies["oracledb"] = "^5.1.0"
+                packageJson.dependencies["oracledb"] =
+                    typeormPackage.peerDependencies["oracledb"]
                 break
             case "mssql":
                 packageJson.dependencies["mssql"] =
                     typeormPackage.peerDependencies.mssql
-                Object.assign(packageJson.devDependencies, {
-                    "ts-node": "10.9.2",
-                    "@types/node": "^22.0.0",
-                    typescript: "^5.3.3",
-                })
-                packageJson.engines = {
-                    node: ">=22.12.0",
-                    ...packageJson.engines,
-                }
                 break
             case "mongodb":
-                packageJson.dependencies["mongodb"] = "^5.2.0"
+                packageJson.dependencies["mongodb"] =
+                    typeormPackage.peerDependencies["mongodb"]
                 break
             case "spanner":
-                packageJson.dependencies["@google-cloud/spanner"] = "^5.18.0"
+                packageJson.dependencies["@google-cloud/spanner"] =
+                    typeormPackage.peerDependencies["@google-cloud/spanner"]
                 break
         }
 
