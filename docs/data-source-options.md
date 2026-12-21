@@ -242,6 +242,9 @@ Different RDBMS-es have their own specific options.
 -   `database` - Database name
 
 ## `mssql` data source options
+
+The SQL Server driver requires Node.js 22.12 or newer and `mssql` 12.8.9 or newer within major version 12. Ensure it resolves `tedious` 20.4.1 or later for security fixes.
+
 Based on [tedious](https://tediousjs.github.io/node-mssql/) MSSQL implementation. See [SqlServerConnectionOptions.ts](..\src\driver\sqlserver\SqlServerConnectionOptions.ts) for details on exposed attributes.
 
 -   `url` - Connection url where perform connection to. Please note that other data source options will override parameters set from url.
