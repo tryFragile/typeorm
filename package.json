@@ -1,7 +1,8 @@
 {
   "name": "typeorm",
   "private": true,
-  "version": "0.3.20+fragile.1",
+  "version": "0.3.20+fragile.2",
+  "installFrom": "https://github.com/tryFragile/typeorm/releases/download/v0.3.20-fragile.2/typeorm-0.3.20-fragile.2.tgz",
   "description": "Data-Mapper ORM for TypeScript, ES7, ES6, ES5. Supports MySQL, PostgreSQL, MariaDB, SQLite, MS SQL Server, Oracle, MongoDB databases.",
   "license": "MIT",
   "readmeFilename": "README.md",
@@ -108,15 +109,16 @@
     "@types/sinon": "^10.0.13",
     "@types/source-map-support": "^0.5.6",
     "@types/yargs": "^17.0.22",
-    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "better-sqlite3": "^12.11.1",
     "chai": "^4.3.7",
     "chai-as-promised": "^7.1.1",
     "class-transformer": "^0.5.1",
     "conventional-changelog-angular": "^5.0.13",
-    "conventional-changelog-cli": "^2.2.2",
+    "conventional-changelog-cli": "^4.0.0",
     "del": "6.1.1",
-    "eslint": "^8.44.0",
+    "eslint": "^8.57.1",
     "gulp": "^5.0.1",
     "gulp-rename": "^2.0.0",
     "gulp-replace": "^1.1.4",
@@ -126,7 +128,7 @@
     "husky": "^8.0.3",
     "mocha": "^12.0.3",
     "mongodb": "^7.9.1",
-    "mssql": "^11.0.3",
+    "mssql": "^12.8.9",
     "mysql": "^2.18.1",
     "mysql2": "^3.26.0",
     "oracledb": "^6.3.0",
@@ -151,7 +153,7 @@
     "hdb-pool": "^0.1.6",
     "ioredis": "^5.0.4",
     "mongodb": "^7.9.1",
-    "mssql": "^9.1.1 || ^10.0.1 || ^11.0.3",
+    "mssql": "^12.8.9",
     "mysql2": "^3.26.0",
     "oracledb": "^6.3.0",
     "pg": "^8.5.1",
@@ -292,6 +294,9 @@
     "mocha": {
       "glob": "14.0.9",
       "minimatch": "11.0.13"
+    },
+    "mssql": {
+      "tedious": "20.4.1"
     }
   }
 }
